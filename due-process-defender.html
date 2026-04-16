@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Canada Due Process Defender</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --red:#c8102e;--dark-red:#8b0000;--bg:#080d1a;--surface:#0d1526;
+  --border:#1a2540;--text:#d8d4c8;--muted:#3a4570;--accent:#f0ece0;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'IBM Plex Sans',sans-serif;color:var(--text);}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:#1a2540;border-radius:2px;}
+
+/* SCREENS */
+.screen{height:100vh;display:none;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* LANDING */
+#landing{align-items:center;justify-content:center;padding:28px 20px;text-align:center;overflow-y:auto;}
+.l-inner{max-width:460px;width:100%;}
+.l-shield{width:60px;height:60px;background:linear-gradient(135deg,var(--red),var(--dark-red));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 16px;box-shadow:0 8px 32px rgba(200,16,46,.4);}
+.l-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--red);margin-bottom:8px;}
+.l-title{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--accent);line-height:1.1;margin-bottom:12px;}
+.l-desc{color:#8a92a8;font-size:13px;line-height:1.6;margin-bottom:16px;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:20px;}
+.pill{background:rgba(200,16,46,.1);border:1px solid rgba(200,16,46,.25);color:#e8a0a8;border-radius:20px;padding:3px 10px;font-family:'IBM Plex Mono',monospace;font-size:10px;}
+.free-box{background:rgba(200,16,46,.07);border:1px solid rgba(200,16,46,.2);border-radius:8px;padding:12px;margin-bottom:18px;font-size:13px;color:#c8a0a8;line-height:1.5;text-align:left;}
+.free-box strong{color:var(--red);}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--dark-red));color:#fff;border:none;border-radius:8px;padding:14px;font-size:15px;font-weight:500;cursor:pointer;width:100%;font-family:'IBM Plex Sans',sans-serif;box-shadow:0 4px 20px rgba(200,16,46,.35);margin-bottom:10px;}
+.disc{color:#2a3060;font-size:11px;font-family:'IBM Plex Mono',monospace;}
+
+/* APP SCREEN */
+#app{background:var(--bg);}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.tb-home{background:none;border:none;font-size:22px;cursor:pointer;padding:0;line-height:1;}
+.tb-center{flex:1;min-width:0;}
+.tb-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.tb-clear{background:transparent;border:1px solid #2a3050;color:#5a6480;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:'IBM Plex Mono',monospace;}
+
+.usage-bar{background:rgba(200,16,46,.08);border-bottom:1px solid rgba(200,16,46,.15);padding:5px 14px;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--red);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.usage-bar.hidden{display:none;}
+.upgrade-btn{color:#ff8090;text-decoration:underline;cursor:pointer;background:none;border:none;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+
+#chat-area{flex:1;overflow-y:auto;padding:14px;}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;padding-top:16px;text-align:center;}
+.empty-icon{font-size:38px;margin-bottom:10px;}
+.empty-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--accent);margin-bottom:5px;}
+.empty-desc{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.starters{display:flex;flex-direction:column;gap:7px;width:100%;}
+.sq{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:#6a7490;font-size:12px;cursor:pointer;text-align:left;line-height:1.5;font-family:'IBM Plex Sans',sans-serif;}
+.sq-arrow{color:var(--red);margin-right:5px;}
+
+.messages{display:flex;flex-direction:column;gap:12px;}
+.msg-row{display:flex;gap:8px;animation:fadeIn .2s ease;}
+.msg-row.user{flex-direction:row-reverse;}
+.av{width:26px;height:26px;background:linear-gradient(135deg,var(--red),var(--dark-red));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:2px;}
+.bubble{max-width:86%;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.65;}
+.bubble.ai{background:var(--surface);border:1px solid var(--border);color:#c8c4b8;}
+.bubble.user{background:rgba(200,16,46,.12);border:1px solid rgba(200,16,46,.2);color:#e8d8c8;}
+.bubble-text{white-space:pre-wrap;word-break:break-word;}
+.bubble-text .sh{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--red);margin-top:8px;margin-bottom:2px;display:block;}
+.bubble-text .li{padding-left:10px;border-left:2px solid rgba(200,16,46,.3);margin:2px 0 2px 2px;color:#b8b4a8;display:block;}
+.speak-row{margin-top:7px;display:flex;gap:6px;}
+.speak-btn{background:rgba(200,16,46,.1);border:1px solid rgba(200,16,46,.2);color:var(--red);border-radius:5px;padding:3px 9px;font-size:11px;cursor:pointer;font-family:'IBM Plex Mono',monospace;}
+.speak-btn.on{background:rgba(200,16,46,.25);}
+.typing{display:flex;gap:5px;padding:4px 0;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--red);display:inline-block;animation:pulse 1.2s infinite;}
+
+.input-row{padding:9px 12px 5px;border-top:1px solid var(--border);display:flex;gap:7px;background:var(--bg);flex-shrink:0;}
+#msg-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;padding:8px 11px;resize:none;font-family:'IBM Plex Sans',sans-serif;line-height:1.5;outline:none;}
+.mic-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:40px;font-size:17px;cursor:pointer;flex-shrink:0;}
+.mic-btn.on{background:rgba(200,16,46,.2);border-color:var(--red);animation:glow 1s infinite;}
+.send-btn{background:linear-gradient(135deg,var(--red),var(--dark-red));color:#fff;border:none;border-radius:8px;width:40px;font-size:19px;cursor:pointer;flex-shrink:0;}
+.send-btn:disabled{opacity:.3;cursor:not-allowed;}
+.input-disc{padding:2px 12px 7px;font-size:10px;color:#2a3050;font-family:'IBM Plex Mono',monospace;}
+
+.bottom-nav{display:flex;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px 9px;background:transparent;border:none;border-top:2px solid transparent;cursor:pointer;color:#3a4570;}
+.nav-btn.active{color:var(--red);border-top-color:var(--red);}
+.nav-icon{font-size:17px;}
+.nav-lbl{font-size:9px;font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;}
+
+/* PAYWALL */
+#paywall{align-items:center;justify-content:flex-start;padding:24px 20px;text-align:center;overflow-y:auto;}
+.pw-inner{max-width:460px;width:100%;}
+.pw-icon{font-size:44px;margin-bottom:14px;}
+.pw-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--accent);margin-bottom:8px;}
+.pw-desc{color:#8a92a8;font-size:13px;line-height:1.6;margin-bottom:20px;}
+.pw-features{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:20px;text-align:left;}
+.pw-feat{display:flex;align-items:flex-start;gap:9px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;color:#a8a4a0;}
+.pw-feat:last-child{border-bottom:none;}
+.pw-feat .fi{color:var(--red);font-size:15px;flex-shrink:0;margin-top:1px;}
+.pw-price{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;color:var(--accent);margin-bottom:4px;}
+.pw-price-note{font-size:12px;color:var(--muted);margin-bottom:18px;}
+
+/* e-Transfer box */
+.etransfer-box{background:rgba(200,16,46,.06);border:1px solid rgba(200,16,46,.25);border-radius:10px;padding:16px;margin-bottom:16px;text-align:left;}
+.et-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--red);margin-bottom:10px;}
+.et-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.et-row:last-child{border-bottom:none;}
+.et-key{font-size:11px;color:var(--muted);}
+.et-val{font-size:13px;color:var(--accent);font-weight:500;font-family:'IBM Plex Mono',monospace;}
+.et-copy{background:none;border:1px solid var(--border);color:var(--muted);border-radius:4px;padding:2px 7px;font-size:10px;cursor:pointer;font-family:'IBM Plex Mono',monospace;}
+.et-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px;}
+
+.code-section{margin-bottom:14px;}
+.code-label{font-size:12px;color:var(--muted);margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+.code-row{display:flex;gap:8px;}
+.code-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;padding:10px 12px;outline:none;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;}
+.code-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;}
+.pw-err{color:#ff6b6b;font-size:12px;font-family:'IBM Plex Mono',monospace;margin-bottom:8px;min-height:16px;}
+.pw-back{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline;font-family:'IBM Plex Sans',sans-serif;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.5)}50%{box-shadow:0 0 0 5px rgba(200,16,46,0)}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LANDING ═══ -->
+<div class="screen active" id="landing">
+  <div class="l-inner">
+    <div class="l-shield">⚖️</div>
+    <div class="l-tag">CANADA</div>
+    <h1 class="l-title">Due Process<br>Defender</h1>
+    <p class="l-desc">AI-powered legal strategy for self-represented Canadians. Charter rights. Procedural attacks. Court-ready documents.</p>
+    <div class="pills">
+      <span class="pill">Charter</span>
+      <span class="pill">CYFSA</span>
+      <span class="pill">Family Law Rules</span>
+      <span class="pill">Ontario Courts</span>
+    </div>
+    <div class="free-box">
+      <strong>Try free:</strong> 5 questions at no cost.<br>
+      Unlimited monthly access <strong>$49.99 CAD/month</strong> or <strong>$99.99 CAD lifetime</strong> via Interac e-Transfer.
+    </div>
+    <button class="btn-primary" onclick="showScreen('app')">Enter the Defender →</button>
+    <p class="disc">Educational only — not legal advice. Consult a licensed lawyer.</p>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div class="screen" id="app">
+  <div class="topbar">
+    <button class="tb-home" onclick="showScreen('landing')">⚖️</button>
+    <div class="tb-center">
+      <div class="tb-title" id="mod-title">⚖️ Case Defender</div>
+      <div class="tb-sub" id="mod-sub">AI legal strategy &amp; answers</div>
+    </div>
+    <button class="tb-clear" id="clear-btn" style="display:none" onclick="clearChat()">✕</button>
+  </div>
+
+  <div class="usage-bar" id="usage-bar">
+    <span id="usage-text">3 free questions remaining</span>
+    <button class="upgrade-btn" onclick="showScreen('paywall')">Unlock unlimited →</button>
+  </div>
+
+  <div id="chat-area"></div>
+
+  <div class="input-row">
+    <textarea id="msg-input" rows="2" placeholder="Describe your situation..." oninput="toggleSend()" onkeydown="handleKey(event)"></textarea>
+    <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Voice input">🎤</button>
+    <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>→</button>
+  </div>
+  <div class="input-disc">Educational only — not legal advice.</div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-mod="chat" onclick="switchMod(this)"><span class="nav-icon">⚖️</span><span class="nav-lbl">Defender</span></button>
+    <button class="nav-btn" data-mod="charter" onclick="switchMod(this)"><span class="nav-icon">🍁</span><span class="nav-lbl">Charter</span></button>
+    <button class="nav-btn" data-mod="procedural" onclick="switchMod(this)"><span class="nav-icon">🔍</span><span class="nav-lbl">Attack</span></button>
+    <button class="nav-btn" data-mod="documents" onclick="switchMod(this)"><span class="nav-icon">📄</span><span class="nav-lbl">Docs</span></button>
+    <button class="nav-btn" data-mod="evidence" onclick="switchMod(this)"><span class="nav-icon">🗂️</span><span class="nav-lbl">Evidence</span></button>
+  </div>
+</div>
+
+<!-- ═══ PAYWALL ═══ -->
+<div class="screen" id="paywall">
+  <div class="pw-inner">
+    <div class="pw-icon">🛡️</div>
+    <div class="pw-title">Unlock Full Access</div>
+    <p class="pw-desc">You've used your 5 free questions. Unlock unlimited access to all 5 modules with voice input and AI readback.</p>
+    <div class="pw-features">
+      <div class="pw-feat"><span class="fi">⚖️</span><span>Unlimited AI legal strategy</span></div>
+      <div class="pw-feat"><span class="fi">🍁</span><span>Full Charter analysis ss.7–15 + s.24 remedies</span></div>
+      <div class="pw-feat"><span class="fi">🔍</span><span>Procedural attack builder</span></div>
+      <div class="pw-feat"><span class="fi">📄</span><span>Motion, affidavit &amp; objection drafting</span></div>
+      <div class="pw-feat"><span class="fi">🗂️</span><span>Evidence strategy &amp; disclosure demands</span></div>
+      <div class="pw-feat"><span class="fi">🎤</span><span>Voice input + AI text reader</span></div>
+    </div>
+
+    <div class="pw-price">$49.99 <span style="font-size:16px;color:var(--muted)">CAD</span></div>
+    <div class="pw-price-note">per month · cancel anytime</div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+      <span style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;">OR</span>
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+    </div>
+
+    <div style="background:rgba(200,16,46,.06);border:1px solid rgba(200,16,46,.3);border-radius:10px;padding:14px;margin-bottom:18px;text-align:center;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--red);margin-bottom:6px;">LIFETIME ACCESS</div>
+      <div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--accent);">$99.99 <span style="font-size:14px;color:var(--muted)">CAD</span></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">one-time payment · never pay again</div>
+    </div>
+
+    <div class="etransfer-box">
+      <div class="et-label">INTERAC E-TRANSFER</div>
+      <div class="et-row">
+        <span class="et-key">Send to</span>
+        <span class="et-val" id="et-email">ontarioparentassist@gmail.com</span>
+        <button class="et-copy" onclick="copyEmail()">Copy</button>
+      </div>
+      <div class="et-row">
+        <span class="et-key">Monthly</span>
+        <span class="et-val">$49.99 CAD</span>
+      </div>
+      <div class="et-row">
+        <span class="et-key">Lifetime</span>
+        <span class="et-val">$99.99 CAD</span>
+      </div>
+      <div class="et-row">
+        <span class="et-key">Message</span>
+        <span class="et-val">DPD ACCESS + your email</span>
+      </div>
+      <div class="et-note">
+        ① Send your chosen amount via e-Transfer above.<br>
+        ② Include your email in the transfer message.<br>
+        ③ You'll receive your access code within 24 hours.
+      </div>
+    </div>
+
+    <div class="code-section">
+      <div class="code-label">HAVE A CODE? ENTER IT BELOW</div>
+      <div class="code-row">
+        <input class="code-input" id="code-input" placeholder="DPD-CA-XXXX" onkeydown="if(event.key==='Enter')redeemCode()"/>
+        <button class="code-btn" onclick="redeemCode()">Apply</button>
+      </div>
+    </div>
+    <div class="pw-err" id="pw-err"></div>
+    <button class="pw-back" onclick="showScreen('app')">← Back</button>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────
+
+const GEMINI_KEY = 'AIzaSyAQ-Ab8RN6K4BBgOZfhEAURHyXx9J7kmnVp7SchA-6UuFh5xTxw5Sw';
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`;
+
+
+// Issue these codes after confirming e-Transfer payment
+const VALID_CODES = new Set([
+  'DPD-CA-2026-A1','DPD-CA-2026-B2','DPD-CA-2026-C3',
+  'DPD-CA-2026-D4','DPD-CA-2026-E5'
+]);
+
+const FREE_LIMIT = 5;
+
+// ── STATE ──────────────────────────────────────────────────────
+let freeUsed  = parseInt(localStorage.getItem('dpd_free') || '0');
+let isPro     = localStorage.getItem('dpd_pro') === 'true';
+let mod       = 'chat';
+let histories = {chat:[],charter:[],procedural:[],documents:[],evidence:[]};
+let loading   = false;
+let recog     = null;
+let listening = false;
+let speaking  = null;
+
+// ── MODULE DATA ────────────────────────────────────────────────
+const MODS = {
+  chat:       {icon:'⚖️', label:'Case Defender',     sub:'AI legal strategy & answers'},
+  charter:    {icon:'🍁', label:'Charter Analyzer',   sub:'Charter rights violation analysis'},
+  procedural: {icon:'🔍', label:'Procedural Attacks', sub:'Spot flaws in their process'},
+  documents:  {icon:'📄', label:'Document Builder',   sub:'Motions, affidavits & objections'},
+  evidence:   {icon:'🗂️', label:'Evidence Builder',   sub:'Organize facts & demand disclosure'},
+};
+
+const STARTERS = {
+  chat:['CAS took my child without proper notice — what are my rights?','How do I cross-examine a CAS worker?','What is a Plan of Care and how do I file one?','They denied access to my child without a court order'],
+  charter:['CAS removed my child without a warrant or hearing','I was not given disclosure before my court date','My lawyer was absent during a CAS interview','CAS is treating me differently because of my disability'],
+  procedural:['CAS affidavit is full of hearsay and second-hand allegations','I was not properly served with the motion materials','CAS did not follow their own policies before apprehending','Worker affidavit contradicts their own case notes'],
+  documents:['Draft a motion to dismiss for lack of disclosure','I need an affidavit responding to CAS allegations','Draft a notice of constitutional question','Written submissions challenging hearsay evidence'],
+  evidence:['CAS has records I haven\'t seen — how do I get them?','I have audio recordings of a worker making threats','What records should I request before my next court date?','How do I organize my evidence for a motion hearing?'],
+};
+
+const SYSTEM = `You are the Canada Due Process Defender AI — a powerful educational legal assistant for self-represented litigants in Canadian courts.
+
+KNOWLEDGE BASE:
+- Canadian Charter of Rights and Freedoms: ss.7,8,9,10,11,14,15,24 — Oakes test, s.24(1)/(2) remedies
+- Child, Youth and Family Services Act 2017 (CYFSA) — all Parts
+- Family Law Rules O.Reg.114/99 — Ontario Superior Court Family procedure
+- Children's Law Reform Act, Family Law Act, Divorce Act
+- Rules of Civil Procedure (Ontario), Canada Evidence Act, Ontario Evidence Act
+- Disclosure obligations: R v Stinchcombe
+- Natural justice principles: audi alteram partem, nemo judex
+- Cross-examination rights: Family Law Rules r.20, r.23
+- Court forms: 14A (affidavit), 14B (motion), 33B (answer), 33B.1 (plan of care)
+
+RULES:
+- Be direct, tactical, and specific. Cite actual statutes and cases.
+- Structure responses with SECTION HEADERS in ALL CAPS followed by colon.
+- Use numbered lists for steps. Use dashes for sub-points.
+- NEVER recommend sovereign citizen, Freeman-on-the-Land, or Detaxer arguments.
+- End every response with: NOTE: This is educational information only — consult a licensed Ontario lawyer for advice specific to your situation.`;
+
+const MOD_OVERLAYS = {
+  charter:`CHARTER MODULE: Analyze the situation for: (1) Which Charter sections are engaged (ss.7,8,9,10,11,14,15,24); (2) How each applies to the facts; (3) Whether the state can justify under s.1 Oakes test; (4) Available s.24 remedies; (5) Procedural steps to raise the argument. Be specific and cite leading cases.`,
+  procedural:`PROCEDURAL ATTACK MODULE: Identify every procedural defect: (1) Notice and service failures; (2) Hearsay and inadmissible evidence; (3) Disclosure failures; (4) Natural justice violations; (5) Policy non-compliance. For each defect explain exactly how to exploit it in court.`,
+  documents:`DOCUMENT BUILDER MODULE: Draft the requested document in proper Ontario court format. Bold all [FILL IN] placeholders. Include the applicable court form number. Add a FILING CHECKLIST and a STRATEGIC NOTE explaining how this document helps the case.`,
+  evidence:`EVIDENCE BUILDER MODULE: Provide: (1) Complete evidence inventory to gather; (2) Formal disclosure demands and how to serve them; (3) Admissibility strategy; (4) Affidavit vs exhibit organization; (5) The 5 most critical documents to obtain and how.`,
+};
+
+// ── SCREEN ROUTING ─────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'app') renderChat();
+}
+
+// ── MODULE SWITCHING ───────────────────────────────────────────
+function switchMod(btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  mod = btn.dataset.mod;
+  document.getElementById('mod-title').textContent = MODS[mod].icon + ' ' + MODS[mod].label;
+  document.getElementById('mod-sub').textContent   = MODS[mod].sub;
+  stopSpeaking();
+  renderChat();
+}
+
+// ── USAGE GATE ─────────────────────────────────────────────────
+function updateUsageBar() {
+  const bar = document.getElementById('usage-bar');
+  if (isPro) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  const rem = Math.max(0, FREE_LIMIT - freeUsed);
+  document.getElementById('usage-text').textContent = rem + (rem === 1 ? ' free question' : ' free questions') + ' remaining';
+}
+
+function canSend() {
+  return isPro || freeUsed < FREE_LIMIT;
+}
+
+// ── RENDER CHAT ────────────────────────────────────────────────
+function renderChat() {
+  const area = document.getElementById('chat-area');
+  const hist = histories[mod];
+  document.getElementById('clear-btn').style.display = hist.length ? 'block' : 'none';
+  updateUsageBar();
+
+  if (!hist.length) {
+    area.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">${MODS[mod].icon}</div>
+        <div class="empty-title">${MODS[mod].label}</div>
+        <div class="empty-desc">${MODS[mod].sub}</div>
+        <div class="starters">
+          ${STARTERS[mod].map(q => `<button class="sq" onclick="quickSend(this.dataset.q)" data-q="${q.replace(/"/g,'&quot;')}"><span class="sq-arrow">→</span>${q}</button>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  area.innerHTML = `<div class="messages" id="msg-list">${hist.map(renderMsg).join('')}</div>`;
+  area.scrollTop = area.scrollHeight;
+}
+
+function renderMsg(msg) {
+  if (msg.role === 'typing') return `
+    <div class="msg-row">
+      <div class="av">⚖️</div>
+      <div class="bubble ai"><div class="typing">
+        <span class="dot" style="animation-delay:0ms"></span>
+        <span class="dot" style="animation-delay:180ms"></span>
+        <span class="dot" style="animation-delay:360ms"></span>
+      </div></div>
+    </div>`;
+
+  const isUser = msg.role === 'user';
+  const content = isUser ? `<div class="bubble-text">${escHtml(msg.content)}</div>` : `
+    <div class="bubble-text">${formatAI(msg.content)}</div>
+    <div class="speak-row">
+      <button class="speak-btn" data-text="${escAttr(msg.content)}" onclick="toggleSpeak(this)">🔊 Read aloud</button>
+    </div>`;
+  return `
+    <div class="msg-row ${isUser ? 'user' : ''}">
+      ${!isUser ? '<div class="av">⚖️</div>' : ''}
+      <div class="bubble ${isUser ? 'user' : 'ai'}">${content}</div>
+    </div>`;
+}
+
+function formatAI(text) {
+  return escHtml(text)
+    .replace(/^([A-Z][A-Z &amp;–—]+:)/gm, '<span class="sh">$1</span>')
+    .replace(/^(\d+\.\s)/gm, '<span class="li">$&</span>')
+    .replace(/^([-•]\s)/gm, '<span class="li">$&</span>');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return s.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function appendTyping() {
+  const list = document.getElementById('msg-list');
+  if (!list) { histories[mod].push({role:'typing'}); renderChat(); return; }
+  const div = document.createElement('div');
+  div.id = 'typing-indicator';
+  div.innerHTML = renderMsg({role:'typing'});
+  list.appendChild(div.firstElementChild);
+  document.getElementById('chat-area').scrollTop = 9999;
+}
+
+function removeTyping() {
+  document.getElementById('typing-indicator')?.remove();
+  histories[mod] = histories[mod].filter(m => m.role !== 'typing');
+}
+
+// ── SEND ───────────────────────────────────────────────────────
+function quickSend(q) { document.getElementById('msg-input').value = q; sendMessage(); }
+
+function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const text  = input.value.trim();
+  if (!text || loading) return;
+
+  if (!canSend()) { showScreen('paywall'); return; }
+
+  input.value = '';
+  toggleSend();
+  stopSpeaking();
+
+  histories[mod].push({role:'user', content:text});
+  if (!isPro) { freeUsed++; localStorage.setItem('dpd_free', freeUsed); }
+  renderChat();
+  appendTyping();
+  loading = true;
+
+  const overlay = MOD_OVERLAYS[mod];
+  const sysMsg  = overlay ? SYSTEM + '\n\n---\nMODULE:\n' + overlay : SYSTEM;
+  const apiMsgs = histories[mod].filter(m => m.role !== 'typing');
+
+  // Build Gemini-format messages
+  const geminiMsgs = apiMsgs.map(m => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{text: m.content}]
+  }));
+
+  fetch(API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      system_instruction:{parts:[{text:sysMsg}]},
+      contents: geminiMsgs
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    removeTyping();
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Error — no response received.';
+    histories[mod].push({role:'assistant', content:reply});
+    loading = false;
+    renderChat();
+    updateUsageBar();
+  })
+  .catch(() => {
+    removeTyping();
+    histories[mod].push({role:'assistant', content:'Connection error. Please try again.'});
+    loading = false;
+    renderChat();
+  });
+}
+
+function clearChat() {
+  stopSpeaking();
+  histories[mod] = [];
+  renderChat();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function toggleSend() {
+  const v = document.getElementById('msg-input').value.trim();
+  document.getElementById('send-btn').disabled = !v;
+}
+
+// ── SPEECH TO TEXT ─────────────────────────────────────────────
+function toggleMic() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Voice input not supported in this browser. Try Chrome.'); return;
+  }
+  if (listening) { recog?.stop(); return; }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recog = new SR();
+  recog.lang = 'en-CA';
+  recog.continuous = false;
+  recog.interimResults = true;
+
+  recog.onstart = () => { listening = true; document.getElementById('mic-btn').classList.add('on'); };
+  recog.onend   = () => { listening = false; document.getElementById('mic-btn').classList.remove('on'); toggleSend(); };
+  recog.onerror = () => { listening = false; document.getElementById('mic-btn').classList.remove('on'); };
+
+  recog.onresult = e => {
+    let transcript = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+    document.getElementById('msg-input').value = transcript;
+    toggleSend();
+  };
+
+  recog.start();
+}
+
+// ── TEXT TO SPEECH ─────────────────────────────────────────────
+function toggleSpeak(btn) {
+  if (speaking) {
+    stopSpeaking();
+    document.querySelectorAll('.speak-btn').forEach(b => { b.classList.remove('on'); b.textContent = '🔊 Read aloud'; });
+    return;
+  }
+  const text = btn.dataset.text;
+  const utt  = new SpeechSynthesisUtterance(text);
+  utt.lang  = 'en-CA';
+  utt.rate  = 0.95;
+  utt.onend = () => { btn.classList.remove('on'); btn.textContent = '🔊 Read aloud'; speaking = null; };
+  speaking  = utt;
+  btn.classList.add('on');
+  btn.textContent = '⏹ Stop';
+  speechSynthesis.speak(utt);
+}
+
+function stopSpeaking() {
+  if (speaking) { speechSynthesis.cancel(); speaking = null; }
+}
+
+// ── PAYWALL / CODES ────────────────────────────────────────────
+function redeemCode() {
+  const val = document.getElementById('code-input').value.trim().toUpperCase();
+  const err = document.getElementById('pw-err');
+  if (!val) { err.textContent = 'Enter your access code.'; return; }
+  if (VALID_CODES.has(val)) {
+    isPro = true;
+    localStorage.setItem('dpd_pro','true');
+    VALID_CODES.delete(val); // single use in session
+    err.textContent = '';
+    showScreen('app');
+    alert('✅ Access unlocked! Unlimited questions activated.');
+  } else {
+    err.textContent = 'Invalid or already used code.';
+  }
+}
+
+function copyEmail() {
+  navigator.clipboard?.writeText('ontarioparentassist@gmail.com')
+    .then(() => alert('Email copied!'))
+    .catch(() => {});
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+updateUsageBar();
+renderChat();
+</script>
+</body>
+</html>
